@@ -16,6 +16,7 @@ from engine.executor import execute
 from engine.specs import ALL_SPECS
 from engine.explanation import explain
 from engine.report import render_html
+from engine.validation import assert_valid_evidence
 
 
 def run(case_path: str, output_path: str = None) -> dict:
@@ -39,6 +40,9 @@ def run(case_path: str, output_path: str = None) -> dict:
     # Parse evidence (passthrough — already structured)
     parser = ManualParser()
     evidence_obj = parser.parse(evidence)
+
+    # Reject malformed or unknown evidence before any tax rule executes.
+    assert_valid_evidence(evidence_obj.evidence)
 
     # Execute rules
     ctx = execute(ALL_SPECS, evidence_obj.evidence)
