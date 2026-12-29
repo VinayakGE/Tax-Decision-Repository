@@ -1,18 +1,47 @@
-"""Rule Executor — runs a scheduled list of rule waves against an EvidenceContext."""
+"""Rule Executor — enforces declared rule inputs and outputs."""
+
+from typing import List
 
 from engine.context import EvidenceContext
 from engine.scheduler import RuleSpec, build_schedule
-from typing import List
+
+
+COMPLETED = "COMPLETED"
+BLOCKED = "BLOCKED"
+FAILED = "FAILED"
 
 
 def execute(specs: List[RuleSpec], initial_evidence: dict) -> EvidenceContext:
     """
-    Topologically sorts specs and executes them in order against a fresh EvidenceContext.
-    Returns the populated context after all rules have run.
+    Execute rules in dependency order and enforce each RuleSpec contract.
+
+    A rule is BLOCKED when any declared input is absent. A rule is FAILED
+    when it raises or returns without producing every declared output.
+    Dependent rules are consequently blocked by the missing output.
     """
     ctx = EvidenceContext(initial_evidence)
     waves = build_schedule(specs)
+
     for wave in waves:
         for spec in wave:
-            spec.fn(ctx)
+            missing_inputs = [key for key in spec.requires if not ctx.has(key)]
+            if missing_inputs:
+                ctx.record_rule_status(spec.rule_id, BLOCKED, missing_inputs=missing_inputs)
+                continue
+
+            try:
+                spec.fn(ctx)
+            except Exception as exc:
+                ctx.record_rule_status(
+                    spec.rule_id, FAILED, error=f"{type(exc).__name__}: {exc}"
+                )
+                raise
+
+            missing_outputs = [key for key in spec.produces if not ctx.has(key)]
+            if missing_outputs:
+                ctx.record_rule_status(spec.rule_id, FAILED, missing_outputs=missing_outputs)
+                continue
+
+            ctx.record_rule_status(spec.rule_id, COMPLETED)
+
     return ctx
