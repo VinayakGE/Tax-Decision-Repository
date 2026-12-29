@@ -54,7 +54,7 @@ _INCOME_HEADS = {
 _INCOME_ITEM_FIELDS = {
     "source", "gross_salary", "employer", "tan", "amount",
     "annual_value", "section", "transaction_date", "category",
-    "nature", "code", "gross_receipts_bank", "gross_receipts_cash",
+    "nature", "description", "code", "gross_receipts_bank", "gross_receipts_cash",
     "presumptive_income", "method", "note",
 }
 
