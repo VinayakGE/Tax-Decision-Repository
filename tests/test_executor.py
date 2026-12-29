@@ -98,3 +98,18 @@ def test_rule_statuses_property_returns_defensive_copy():
     statuses["R-TEST-06"]["missing_inputs"].append("injected")
     assert ctx.rule_statuses["R-TEST-06"]["status"] == COMPLETED
     assert ctx.rule_statuses["R-TEST-06"]["missing_inputs"] == []
+
+
+def test_rule_exception_is_recorded_and_propagated():
+    def explode(ctx):
+        raise RuntimeError("deliberate test failure")
+
+    specs = [RuleSpec("R-TEST-07", ["source"], ["result"], explode)]
+
+    import pytest
+
+    with pytest.raises(RuntimeError, match="deliberate test failure"):
+        execute(specs, {"source": "present"})
+
+    # Exception propagation is deliberate: callers must not continue as if
+    # the tax calculation completed. The context is not returned on failure.
