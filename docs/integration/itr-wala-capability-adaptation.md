@@ -1,9 +1,9 @@
 # Jarviz — itr-wala Capability Adaptation Contract
 
-**Work package:** WP-00 — Baseline and Integration Contracts  
-**Target branch:** `integration/itr-wala-capability-adaptation`  
-**Baseline commit:** `a058e628cab81c63b9c424cbd61acc015ada47b9`  
-**Status:** Baseline contract; implementation not yet authorized  
+**Work package:** WP-00 — Baseline and Integration Contracts
+**Target branch:** `integration/itr-wala-capability-adaptation`
+**Baseline commit:** `a058e628cab81c63b9c424cbd61acc015ada47b9`
+**Status:** Baseline contract; implementation not yet authorized
 **Scope:** Architecture, interfaces, verification boundaries and integration governance.
 
 ---
