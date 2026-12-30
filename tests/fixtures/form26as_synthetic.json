@@ -12,9 +12,9 @@
         "status_of_booking": "F",
         "date_of_booking": "2024-07-15",
         "remarks_code": "",
-        "amount_paid_credited": "950000.00",
-        "tax_deducted": "357019.10",
-        "tds_deposited": "357019.10"
+        "amount_paid_credited": "125000.00",
+        "tax_deducted": "42750.63",
+        "tds_deposited": "42750.63"
       },
       {
         "row_id": "R002",
@@ -25,9 +25,9 @@
         "status_of_booking": "F",
         "date_of_booking": "2024-08-20",
         "remarks_code": "",
-        "amount_paid_credited": "162600.85",
-        "tax_deducted": "1628.87",
-        "tds_deposited": "1628.87"
+        "amount_paid_credited": "48771.00",
+        "tax_deducted": "975.42",
+        "tds_deposited": "975.42"
       },
       {
         "row_id": "R003",
@@ -38,9 +38,9 @@
         "status_of_booking": "F",
         "date_of_booking": "2024-08-20",
         "remarks_code": "G",
-        "amount_paid_credited": "-162600.85",
-        "tax_deducted": "-1628.87",
-        "tds_deposited": "-1628.87"
+        "amount_paid_credited": "-48771.00",
+        "tax_deducted": "-975.42",
+        "tds_deposited": "-975.42"
       },
       {
         "row_id": "R004",
@@ -48,9 +48,9 @@
         "deductor_tan": "BLRC00000C",
         "section": "192",
         "status_of_booking": "P",
-        "amount_paid_credited": "950000.00",
-        "tax_deducted": "357019.10",
-        "tds_deposited": "357019.10"
+        "amount_paid_credited": "125000.00",
+        "tax_deducted": "42750.63",
+        "tds_deposited": "42750.63"
       },
       {
         "row_id": "R005",
@@ -58,9 +58,9 @@
         "deductor_tan": "BLRD00000D",
         "section": "192",
         "status_of_booking": "F",
-        "amount_paid_credited": "950000.00",
-        "tax_deducted": "357019.10",
-        "tds_deposited": "357019.10"
+        "amount_paid_credited": "125000.00",
+        "tax_deducted": "42750.63",
+        "tds_deposited": "42750.63"
       }
     ]
   }
