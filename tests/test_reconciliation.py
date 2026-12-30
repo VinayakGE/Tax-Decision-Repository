@@ -70,7 +70,7 @@ def test_repeated_source_document_field_identity_is_duplicate():
     assert result.status == "DUPLICATE"
 
 
-def test_equal_amounts_with_distinct_valid_transaction_locators_are_not_duplicate():
+def test_distinct_transaction_locators_are_not_duplicates_but_need_row_policy():
     result = reconcile_observations(
         [
             obs("ais_json", 100, doc="AIS-1", locator="transaction-1"),
@@ -80,7 +80,9 @@ def test_equal_amounts_with_distinct_valid_transaction_locators_are_not_duplicat
         key(concept="interest_tds", amount_basis="tds_amount"),
         required_source_types=("ais_json", "form26as_json"),
     )
-    assert result.status == "MATCH"
+    assert result.status == "UNRESOLVED"
+    assert result.reason_code == "multiple_observations_per_source_need_policy"
+    assert result.observation_ids
 
 
 def test_tds_and_income_concepts_are_not_implicitly_compared():
@@ -114,3 +116,17 @@ def test_boolean_amount_is_unresolved_not_numeric_one():
 def test_key_requires_explicit_non_empty_semantics():
     with pytest.raises(ValueError):
         key(amount_basis=" ")
+
+
+def test_unrequested_source_type_is_unresolved():
+    result = reconcile_observations(
+        [
+            obs("form16_json", 45000),
+            obs("form26as_json", 45000),
+            obs("ais_json", 45000),
+        ],
+        key(),
+        required_source_types=("form16_json", "form26as_json"),
+    )
+    assert result.status == "UNRESOLVED"
+    assert result.reason_code == "unexpected_source_type"
