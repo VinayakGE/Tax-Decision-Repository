@@ -56,3 +56,49 @@ def test_field_lookup_and_serialization():
 def test_ledger_rejects_untyped_input():
     with pytest.raises(TypeError):
         EvidenceLedger().append({"value": 1})
+
+
+
+def test_direct_constructor_rejects_invalid_confidence():
+    item = make_observation()
+    with pytest.raises(ValueError, match="confidence"):
+        EvidenceObservation(
+            observation_id=item.observation_id,
+            source_document_id=item.source_document_id,
+            source_type=item.source_type,
+            field_path=item.field_path,
+            value_json=item.value_json,
+            extraction_method=item.extraction_method,
+            confidence=2.0,
+            locator=item.locator,
+        )
+
+
+def test_direct_constructor_rejects_forged_identity():
+    item = make_observation()
+    with pytest.raises(ValueError, match="does not match"):
+        EvidenceObservation(
+            observation_id="EVO-forged",
+            source_document_id=item.source_document_id,
+            source_type=item.source_type,
+            field_path=item.field_path,
+            value_json=item.value_json,
+            extraction_method=item.extraction_method,
+            confidence=item.confidence,
+            locator=item.locator,
+        )
+
+
+def test_direct_constructor_rejects_noncanonical_value_json():
+    item = make_observation()
+    with pytest.raises(ValueError, match="canonical"):
+        EvidenceObservation(
+            observation_id=item.observation_id,
+            source_document_id=item.source_document_id,
+            source_type=item.source_type,
+            field_path=item.field_path,
+            value_json='{"b": 2, "a": 1}',
+            extraction_method=item.extraction_method,
+            confidence=item.confidence,
+            locator=item.locator,
+        )
