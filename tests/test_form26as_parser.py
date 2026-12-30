@@ -88,3 +88,18 @@ def test_parser_keeps_form26as_source_type_distinct():
     result = Form26ASParser().parse(load_fixture())
     assert result.source_type == "form26as"
     assert all(x["source_type"] == "form26as" for x in result.evidence["observations"])
+
+
+def test_float_amount_is_rejected_with_trace_warning():
+    data = load_fixture()
+    data["part_i"]["rows"][0]["tds_deposited"] = 357019.10
+    result = Form26ASParser().parse(data)
+    paths = {x["field_path"] for x in result.evidence["observations"]}
+    assert "part_i.rows[R001].tds_deposited" not in paths
+    assert any("invalid tds_deposited" in warning for warning in result.trace.warnings)
+
+
+def test_non_object_json_root_is_reported_without_crashing():
+    result = Form26ASParser().parse("[]")
+    assert result.evidence["observations"] == []
+    assert any("root must be an object" in warning for warning in result.trace.warnings)
