@@ -1,0 +1,111 @@
+{
+  "source_document_id": "SYNTH-26AS-REGRESSION-002",
+  "assessment_year": "AY2026-27",
+  "part_i": {
+    "rows": [
+      {
+        "row_id": "S001",
+        "deductor_name": "Synthetic Employer Alpha",
+        "deductor_tan": "BLRA00000A",
+        "section": "192",
+        "transaction_date": "2025-04-30",
+        "status_of_booking": "F",
+        "date_of_booking": "2025-05-15",
+        "remarks_code": "",
+        "amount_paid_credited": "142350.75",
+        "tax_deducted": "18450.25",
+        "tds_deposited": "18450.25"
+      },
+      {
+        "row_id": "S002",
+        "deductor_name": "Synthetic Exchange Beta",
+        "deductor_tan": "BLRB00000B",
+        "section": "194S",
+        "transaction_date": "2025-05-12",
+        "status_of_booking": "F",
+        "date_of_booking": "2025-05-20",
+        "remarks_code": "",
+        "amount_paid_credited": "58321.40",
+        "tax_deducted": "1166.43",
+        "tds_deposited": "1166.43"
+      },
+      {
+        "row_id": "S003",
+        "deductor_name": "Synthetic Exchange Beta",
+        "deductor_tan": "BLRB00000B",
+        "section": "194S",
+        "transaction_date": "2025-05-12",
+        "status_of_booking": "F",
+        "date_of_booking": "2025-05-20",
+        "remarks_code": "G",
+        "amount_paid_credited": "-58321.40",
+        "tax_deducted": "-1166.43",
+        "tds_deposited": "-1166.43"
+      },
+      {
+        "row_id": "S004",
+        "deductor_name": "Synthetic Employer Gamma",
+        "deductor_tan": "BLRC00000C",
+        "section": "192",
+        "transaction_date": "2025-06-30",
+        "status_of_booking": "P",
+        "date_of_booking": "2025-07-10",
+        "remarks_code": "",
+        "amount_paid_credited": "142350.75",
+        "tax_deducted": "18450.25",
+        "tds_deposited": "18450.25"
+      },
+      {
+        "row_id": "S005",
+        "deductor_name": "Synthetic Employer Delta",
+        "deductor_tan": "BLRD00000D",
+        "section": "192",
+        "transaction_date": "2025-07-31",
+        "status_of_booking": "M",
+        "date_of_booking": "2025-08-08",
+        "remarks_code": "",
+        "amount_paid_credited": "98765.10",
+        "tax_deducted": "9876.51",
+        "tds_deposited": "9876.51"
+      },
+      {
+        "row_id": "S006",
+        "deductor_name": "Synthetic Platform Epsilon",
+        "deductor_tan": "BLRE00000E",
+        "section": "194S",
+        "transaction_date": "2025-08-14",
+        "status_of_booking": "U",
+        "date_of_booking": "2025-08-21",
+        "remarks_code": "",
+        "amount_paid_credited": "25000.00",
+        "tax_deducted": "500.00",
+        "tds_deposited": "500.00"
+      },
+      {
+        "row_id": "S007",
+        "deductor_name": "Synthetic Platform Zeta",
+        "deductor_tan": "BLRF00000F",
+        "section": "194S",
+        "transaction_date": "2025-09-03",
+        "status_of_booking": "O",
+        "date_of_booking": "2025-09-11",
+        "remarks_code": "",
+        "amount_paid_credited": "31999.99",
+        "tax_deducted": "640.00",
+        "tds_deposited": "640.00"
+      },
+      {
+        "row_id": "S008",
+        "deductor_name": "Synthetic Platform Eta",
+        "deductor_tan": "BLRG00000G",
+        "section": "194S",
+        "transaction_date": "2025-10-17",
+        "status_of_booking": "Z",
+        "date_of_booking": "2025-10-25",
+        "amount_paid_credited": "12000.50",
+        "tax_deducted": "240.01",
+        "tds_deposited": "240.01"
+      }
+    ]
+  }
+}
