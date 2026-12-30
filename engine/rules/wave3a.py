@@ -50,9 +50,11 @@ def r0015_taxable_income_assembly(ctx: EvidenceContext) -> None:
 
     if not integrity_ok:
         ctx.set("assembly_status", "blocked_integrity_failure")
+        ctx.set_execution_outcome("BLOCKED")
         return
     if not classification_complete:
         ctx.set("assembly_status", "blocked_classification_incomplete")
+        ctx.set_execution_outcome("BLOCKED")
         return
 
     std_new = tables.get("2024.tax_slabs.new_regime.standard_deduction")
