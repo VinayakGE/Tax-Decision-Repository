@@ -9,6 +9,8 @@ import hashlib
 import json
 from typing import Any, Iterable, Optional
 
+from engine.locator import SourceLocator
+
 
 def _canonical_json(value: Any) -> str:
     try:
@@ -32,6 +34,7 @@ class EvidenceObservation:
     extraction_method: str
     confidence: Optional[float] = None
     locator: Optional[str] = None
+    typed_locator: Optional[SourceLocator] = None
 
     def __post_init__(self) -> None:
         """Validate even direct construction; never trust caller-supplied IDs."""
@@ -60,6 +63,8 @@ class EvidenceObservation:
                 raise ValueError("confidence must be a number between 0 and 1")
         if self.locator is not None and not isinstance(self.locator, str):
             raise ValueError("locator must be a string or None")
+        if self.typed_locator is not None and not isinstance(self.typed_locator, SourceLocator):
+            raise ValueError("typed_locator must be a SourceLocator or None")
 
         identity = _canonical_json({
             "source_document_id": self.source_document_id,
@@ -90,6 +95,7 @@ class EvidenceObservation:
         extraction_method: str,
         confidence: Optional[float] = None,
         locator: Optional[str] = None,
+        typed_locator: Optional[SourceLocator] = None,
     ) -> "EvidenceObservation":
         for name, item in (
             ("source_document_id", source_document_id),
@@ -106,6 +112,8 @@ class EvidenceObservation:
                 raise ValueError("confidence must be a number between 0 and 1")
         if locator is not None and not isinstance(locator, str):
             raise ValueError("locator must be a string or None")
+        if typed_locator is not None and not isinstance(typed_locator, SourceLocator):
+            raise ValueError("typed_locator must be a SourceLocator or None")
 
         value_json = _canonical_json(value)
         identity = _canonical_json({
@@ -127,6 +135,27 @@ class EvidenceObservation:
             extraction_method=extraction_method,
             confidence=confidence,
             locator=locator,
+            typed_locator=typed_locator,
+        )
+
+    @classmethod
+    def from_record(cls, record: dict) -> "EvidenceObservation":
+        """Reconstruct legacy or typed-locator records without changing identity."""
+        if not isinstance(record, dict):
+            raise TypeError("observation record must be a dict")
+        typed_data = record.get("typed_locator")
+        typed_locator = SourceLocator(**typed_data) if typed_data is not None else None
+        value_json = _canonical_json(record.get("value"))
+        return cls(
+            observation_id=record["observation_id"],
+            source_document_id=record["source_document_id"],
+            source_type=record["source_type"],
+            field_path=record["field_path"],
+            value_json=value_json,
+            extraction_method=record["extraction_method"],
+            confidence=record.get("confidence"),
+            locator=record.get("locator"),
+            typed_locator=typed_locator,
         )
 
 
@@ -165,6 +194,7 @@ class EvidenceLedger:
                 "extraction_method": o.extraction_method,
                 "confidence": o.confidence,
                 "locator": o.locator,
+                "typed_locator": o.typed_locator.to_record() if o.typed_locator else None,
             }
             for o in self._observations
         ]
