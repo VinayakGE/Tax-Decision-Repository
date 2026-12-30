@@ -8,6 +8,7 @@ from decimal import Decimal, InvalidOperation
 from typing import Any
 
 from engine.evidence import EvidenceObservation
+from engine.locator import SourceLocator
 from engine.parsers import BaseParser, EvidenceObject, ParseTrace
 
 
@@ -110,6 +111,9 @@ class Form26ASParser(BaseParser):
                         value=value,
                         extraction_method="direct_json",
                         locator=f"Part I row {row_id}",
+                        typed_locator=SourceLocator(
+                            kind="table_row", table_id="form26as-part-i", row_id=row_id
+                        ),
                     )
                 except (TypeError, ValueError) as exc:
                     warnings.append(
