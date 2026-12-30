@@ -27,6 +27,7 @@ sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 from engine.parsers.manual import ManualParser
 from engine.executor import execute
 from engine.specs import ALL_SPECS
+from engine.validation import assert_valid_evidence
 
 CASES_DIR = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "cases", "real")
 SCHEMA_VERSION = "1.0.0"
@@ -132,6 +133,8 @@ def _run_engine(case: dict) -> Tuple[dict, Optional[str]]:
     try:
         parser = ManualParser()
         evidence_obj = parser.parse(evidence)
+        # Match the production pipeline's strict pre-execution boundary.
+        assert_valid_evidence(evidence_obj.evidence)
         ctx = execute(ALL_SPECS, evidence_obj.evidence)
         return ctx.snapshot(), None
     except Exception as e:
