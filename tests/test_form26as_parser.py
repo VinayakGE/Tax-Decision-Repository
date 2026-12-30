@@ -103,3 +103,20 @@ def test_non_object_json_root_is_reported_without_crashing():
     result = Form26ASParser().parse("[]")
     assert result.evidence["observations"] == []
     assert any("root must be an object" in warning for warning in result.trace.warnings)
+
+
+def test_malformed_decimal_string_is_rejected_with_warning():
+    data = load_fixture()
+    data["part_i"]["rows"][0]["tds_deposited"] = "not-a-number"
+    result = Form26ASParser().parse(data)
+    paths = {x["field_path"] for x in result.evidence["observations"]}
+    assert "part_i.rows[R001].tds_deposited" not in paths
+    assert any("malformed decimal tds_deposited" in warning for warning in result.trace.warnings)
+
+
+def test_unknown_fields_are_reported_not_silently_ignored():
+    data = load_fixture()
+    data["part_i"]["rows"][0]["unmapped_field"] = "source-value"
+    result = Form26ASParser().parse(data)
+    assert any("unrecognized fields" in warning and "unmapped_field" in warning
+               for warning in result.trace.warnings)
