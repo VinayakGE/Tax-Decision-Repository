@@ -8,6 +8,7 @@ from engine.scheduler import RuleSpec, build_schedule
 
 COMPLETED = "COMPLETED"
 BLOCKED = "BLOCKED"
+NOT_APPLICABLE = "NOT_APPLICABLE"
 FAILED = "FAILED"
 
 
@@ -24,7 +25,10 @@ def execute(specs: List[RuleSpec], initial_evidence: dict) -> EvidenceContext:
 
     for wave in waves:
         for spec in wave:
-            missing_inputs = [key for key in spec.requires if not ctx.has(key)]
+            missing_inputs = [
+                key for key in spec.requires
+                if key not in spec.optional_requires and not ctx.has(key)
+            ]
             if missing_inputs:
                 ctx.record_rule_status(spec.rule_id, BLOCKED, missing_inputs=missing_inputs)
                 continue
@@ -36,6 +40,11 @@ def execute(specs: List[RuleSpec], initial_evidence: dict) -> EvidenceContext:
                     spec.rule_id, FAILED, error=f"{type(exc).__name__}: {exc}"
                 )
                 raise
+
+            explicit_outcome = ctx.consume_execution_outcome()
+            if explicit_outcome in (BLOCKED, NOT_APPLICABLE):
+                ctx.record_rule_status(spec.rule_id, explicit_outcome)
+                continue
 
             missing_outputs = [key for key in spec.produces if not ctx.has(key)]
             if missing_outputs:
