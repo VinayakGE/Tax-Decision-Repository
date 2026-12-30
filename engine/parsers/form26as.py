@@ -4,6 +4,7 @@ This parser records source observations only. It does not aggregate, reconcile,
 or populate the legacy tax-execution evidence shape.
 """
 import json
+from decimal import Decimal, InvalidOperation
 from typing import Any
 
 from engine.evidence import EvidenceObservation
@@ -72,6 +73,13 @@ class Form26ASParser(BaseParser):
                 continue
             seen_row_ids.add(row_id)
 
+            unknown_fields = sorted(set(row) - {"row_id", *_ROW_FIELDS})
+            if unknown_fields:
+                warnings.append(
+                    f"Part I row {row_id}: unrecognized fields preserved only in source input "
+                    f"and not emitted as observations: {', '.join(unknown_fields)}"
+                )
+
             for field_name in _ROW_FIELDS:
                 if field_name not in row:
                     continue
@@ -80,6 +88,15 @@ class Form26ASParser(BaseParser):
                 if field_name in {"amount_paid_credited", "tax_deducted", "tds_deposited"}:
                     if isinstance(value, bool) or not isinstance(value, (str, int)):
                         warnings.append(f"Part I row {row_id}: invalid {field_name}; field skipped")
+                        continue
+                    try:
+                        parsed_amount = Decimal(str(value))
+                        if not parsed_amount.is_finite():
+                            raise InvalidOperation
+                    except (InvalidOperation, ValueError):
+                        warnings.append(
+                            f"Part I row {row_id}: malformed decimal {field_name}; field skipped"
+                        )
                         continue
                 try:
                     observation = EvidenceObservation.create(
