@@ -160,3 +160,31 @@ def test_form26as_observations_include_typed_source_row_locator():
         "row_position": None,
         "stability": "stable",
     }
+
+
+def test_typed_locator_survives_parser_ledger_serialization_and_reconstruction():
+    from engine.evidence import EvidenceLedger, EvidenceObservation
+
+    parsed = Form26ASParser().parse(load_fixture())
+    ledger = EvidenceLedger(
+        EvidenceObservation.from_record(item)
+        for item in parsed.evidence["observations"]
+    )
+
+    serialized = ledger.to_records()
+    reconstructed = EvidenceLedger(
+        EvidenceObservation.from_record(item) for item in serialized
+    )
+
+    assert len(reconstructed.observations) == len(parsed.evidence["observations"])
+    assert [
+        item.observation_id for item in reconstructed.observations
+    ] == [item["observation_id"] for item in parsed.evidence["observations"]]
+    # Compare every typed locator field, not only table identity.
+    assert [
+        item.typed_locator.to_record() if item.typed_locator else None
+        for item in reconstructed.observations
+    ] == [item["typed_locator"] for item in serialized]
+    assert [item.locator for item in reconstructed.observations] == [
+        item["locator"] for item in serialized
+    ]
