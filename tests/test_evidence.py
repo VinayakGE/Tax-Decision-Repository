@@ -102,3 +102,59 @@ def test_direct_constructor_rejects_noncanonical_value_json():
             confidence=item.confidence,
             locator=item.locator,
         )
+
+
+
+def test_typed_locator_round_trips_without_changing_observation_id():
+    from engine.locator import SourceLocator
+
+    legacy = make_observation()
+    typed = EvidenceObservation.create(
+        source_document_id="DOC-F16-001",
+        source_type="form16_json",
+        field_path="tds.amount",
+        value=45000,
+        extraction_method="direct_json",
+        confidence=1.0,
+        locator="Part A / row 1",
+        typed_locator=SourceLocator(
+            kind="table_row", table_id="form16-part-a", row_id="row-1"
+        ),
+    )
+    assert typed.observation_id == legacy.observation_id
+    record = EvidenceLedger([typed]).to_records()[0]
+    restored = EvidenceObservation.from_record(record)
+    assert restored.observation_id == typed.observation_id
+    assert restored.typed_locator == typed.typed_locator
+    assert restored.locator == "Part A / row 1"
+
+
+def test_legacy_record_without_typed_locator_still_round_trips():
+    item = make_observation()
+    record = EvidenceLedger([item]).to_records()[0]
+    record.pop("typed_locator")
+    restored = EvidenceObservation.from_record(record)
+    assert restored.observation_id == item.observation_id
+    assert restored.typed_locator is None
+
+
+def test_typed_locator_does_not_affect_observation_identity():
+    from engine.locator import SourceLocator
+
+    common = dict(
+        source_document_id="DOC-F16-001",
+        source_type="form16_json",
+        field_path="tds.amount",
+        value=45000,
+        extraction_method="direct_json",
+        locator="Part A / row 1",
+    )
+    first = EvidenceObservation.create(
+        **common,
+        typed_locator=SourceLocator(kind="pdf_page", page_number=2),
+    )
+    second = EvidenceObservation.create(
+        **common,
+        typed_locator=SourceLocator(kind="pdf_page", page_number=3),
+    )
+    assert first.observation_id == second.observation_id
