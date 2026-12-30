@@ -46,7 +46,7 @@ def test_r0031_non_applicable_hra_is_not_runtime_failure():
 def test_r0022_missing_filing_date_uses_documented_default():
     spec = RuleSpec(
         "R-0022",
-        ["total_tax_new_regime"],
+        ["total_tax_new_regime", "return_filed_date"],
         ["total_interest", "interest_234A", "interest_234B", "interest_234C"],
         r0022_interest_234abc,
         optional_requires=["return_filed_date"],
@@ -59,7 +59,7 @@ def test_r0022_missing_filing_date_uses_documented_default():
 def test_r0023_absent_tds_credits_uses_empty_list_default():
     spec = RuleSpec(
         "R-0023",
-        ["total_tax_new_regime", "total_interest"],
+        ["total_tax_new_regime", "total_interest", "tds_credits_from_26AS"],
         ["outcome", "refund_amount", "demand_amount"],
         r0023_refund_vs_demand,
         optional_requires=["tds_credits_from_26AS"],
