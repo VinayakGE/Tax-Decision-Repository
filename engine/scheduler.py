@@ -16,6 +16,14 @@ class RuleSpec:
     requires: List[str]
     produces: List[str]
     fn: Callable
+    optional_requires: List[str] = field(default_factory=list)
+
+    def __post_init__(self):
+        unknown_optional = set(self.optional_requires) - set(self.requires)
+        if unknown_optional:
+            raise ValueError(
+                f"optional_requires must be declared in requires: {sorted(unknown_optional)}"
+            )
 
 
 def build_schedule(specs: List[RuleSpec]) -> List[List[RuleSpec]]:
