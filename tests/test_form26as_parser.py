@@ -141,3 +141,22 @@ def test_multiple_missing_fields_are_recorded_without_warnings():
     assert "part_i.rows[R001].tax_deducted" in result.trace.fields_missing
     assert "part_i.rows[R002].remarks_code" in result.trace.fields_missing
     assert result.trace.warnings == []
+
+
+
+def test_form26as_observations_include_typed_source_row_locator():
+    result = Form26ASParser().parse(load_fixture())
+    item = next(
+        x for x in result.evidence["observations"]
+        if x["field_path"] == "part_i.rows[R001].tds_deposited"
+    )
+    assert item["locator"] == "Part I row R001"
+    assert item["typed_locator"] == {
+        "kind": "table_row",
+        "value": None,
+        "page_number": None,
+        "table_id": "form26as-part-i",
+        "row_id": "R001",
+        "row_position": None,
+        "stability": "stable",
+    }
