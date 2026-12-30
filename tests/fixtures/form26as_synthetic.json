@@ -1,0 +1,67 @@
+{
+  "source_document_id": "SYNTH-26AS-001",
+  "assessment_year": "AY2025-26",
+  "part_i": {
+    "rows": [
+      {
+        "row_id": "R001",
+        "deductor_name": "Synthetic Employer A",
+        "deductor_tan": "BLRA00000A",
+        "section": "192",
+        "transaction_date": "2024-06-30",
+        "status_of_booking": "F",
+        "date_of_booking": "2024-07-15",
+        "remarks_code": "",
+        "amount_paid_credited": "950000.00",
+        "tax_deducted": "357019.10",
+        "tds_deposited": "357019.10"
+      },
+      {
+        "row_id": "R002",
+        "deductor_name": "Synthetic Platform B",
+        "deductor_tan": "BLRB00000B",
+        "section": "194S",
+        "transaction_date": "2024-08-12",
+        "status_of_booking": "F",
+        "date_of_booking": "2024-08-20",
+        "remarks_code": "",
+        "amount_paid_credited": "162600.85",
+        "tax_deducted": "1628.87",
+        "tds_deposited": "1628.87"
+      },
+      {
+        "row_id": "R003",
+        "deductor_name": "Synthetic Platform B",
+        "deductor_tan": "BLRB00000B",
+        "section": "194S",
+        "transaction_date": "2024-08-10",
+        "status_of_booking": "F",
+        "date_of_booking": "2024-08-20",
+        "remarks_code": "G",
+        "amount_paid_credited": "-162600.85",
+        "tax_deducted": "-1628.87",
+        "tds_deposited": "-1628.87"
+      },
+      {
+        "row_id": "R004",
+        "deductor_name": "Synthetic Employer C",
+        "deductor_tan": "BLRC00000C",
+        "section": "192",
+        "status_of_booking": "P",
+        "amount_paid_credited": "950000.00",
+        "tax_deducted": "357019.10",
+        "tds_deposited": "357019.10"
+      },
+      {
+        "row_id": "R005",
+        "deductor_name": "Synthetic Employer D",
+        "deductor_tan": "BLRD00000D",
+        "section": "192",
+        "status_of_booking": "F",
+        "amount_paid_credited": "950000.00",
+        "tax_deducted": "357019.10",
+        "tds_deposited": "357019.10"
+      }
+    ]
+  }
+}
