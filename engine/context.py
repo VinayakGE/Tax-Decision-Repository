@@ -5,6 +5,7 @@ class EvidenceContext:
     def __init__(self, initial: dict = None):
         self._data = dict(initial or {})
         self._rule_statuses = {}
+        self._execution_outcome = None
 
     def has(self, key: str) -> bool:
         return key in self._data
@@ -23,6 +24,15 @@ class EvidenceContext:
 
     def snapshot(self) -> dict:
         return dict(self._data)
+
+    def set_execution_outcome(self, status: str) -> None:
+        """Set an explicit non-error outcome for the currently executing rule."""
+        self._execution_outcome = status
+
+    def consume_execution_outcome(self):
+        status = self._execution_outcome
+        self._execution_outcome = None
+        return status
 
     def record_rule_status(
         self,
