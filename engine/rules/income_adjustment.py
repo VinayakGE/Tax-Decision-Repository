@@ -112,6 +112,10 @@ def r0031_hra_candidate_2(ctx: EvidenceContext) -> None:
     status_info = ctx.get("hra_evidence_status") or {}
     if status_info.get("status") != "COMPLETE":
         ctx.set("hra_candidate_2", 0)
+        if status_info.get("status") == "NOT_APPLICABLE":
+            ctx.set_execution_outcome("NOT_APPLICABLE")
+        else:
+            ctx.set_execution_outcome("BLOCKED")
         return
 
     basic = int(ctx.get("basic_salary", 0))
