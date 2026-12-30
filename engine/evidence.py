@@ -33,6 +33,47 @@ class EvidenceObservation:
     confidence: Optional[float] = None
     locator: Optional[str] = None
 
+    def __post_init__(self) -> None:
+        """Validate even direct construction; never trust caller-supplied IDs."""
+        for name, item in (
+            ("observation_id", self.observation_id),
+            ("source_document_id", self.source_document_id),
+            ("source_type", self.source_type),
+            ("field_path", self.field_path),
+            ("extraction_method", self.extraction_method),
+        ):
+            if not isinstance(item, str) or not item.strip():
+                raise ValueError(f"{name} must be a non-empty string")
+
+        try:
+            parsed_value = json.loads(self.value_json)
+        except (TypeError, ValueError) as exc:
+            raise ValueError("value_json must contain valid finite JSON") from exc
+        canonical_value = _canonical_json(parsed_value)
+        if canonical_value != self.value_json:
+            raise ValueError("value_json must use canonical JSON encoding")
+
+        if self.confidence is not None:
+            if isinstance(self.confidence, bool) or not isinstance(self.confidence, (int, float)):
+                raise ValueError("confidence must be a number between 0 and 1")
+            if not 0 <= self.confidence <= 1:
+                raise ValueError("confidence must be a number between 0 and 1")
+        if self.locator is not None and not isinstance(self.locator, str):
+            raise ValueError("locator must be a string or None")
+
+        identity = _canonical_json({
+            "source_document_id": self.source_document_id,
+            "source_type": self.source_type,
+            "field_path": self.field_path,
+            "value": parsed_value,
+            "extraction_method": self.extraction_method,
+            "confidence": self.confidence,
+            "locator": self.locator,
+        })
+        expected_id = "EVO-" + hashlib.sha256(identity.encode("utf-8")).hexdigest()[:24]
+        if self.observation_id != expected_id:
+            raise ValueError("observation_id does not match observation content")
+
     @property
     def value(self) -> Any:
         """Return a fresh decoded value, preventing mutation of stored state."""
