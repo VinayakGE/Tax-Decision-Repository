@@ -152,6 +152,12 @@ def reconcile_observations(
         return _result(comparison_key, "MISSING_SOURCE", items, (), tol,
                        "required_source_missing",
                        "Required source observation(s) missing: " + ", ".join(missing) + ".")
+    unexpected = tuple(sorted(found - set(required)))
+    if unexpected:
+        return _result(comparison_key, "UNRESOLVED", items, (), tol,
+                       "unexpected_source_type",
+                       "Observation(s) from unrequested source type(s) were supplied: "
+                       + ", ".join(unexpected) + ".")
 
     # Same source document + field + locator is a repeated source fact.
     source_identity = {}
@@ -177,6 +183,19 @@ def reconcile_observations(
         return _result(comparison_key, "UNRESOLVED", items, values, tol,
                        "insufficient_independent_sources",
                        "At least two distinct source types are required for reconciliation.")
+
+    # Multiple rows from one source may be valid separate transactions or an
+    # aggregate. Until a row-matching/aggregation policy exists, do not compare
+    # those rows directly with another source's observation.
+    source_counts = {source: sum(v.source_type == source for v in values)
+                     for source in required}
+    repeated_sources = tuple(source for source, count in source_counts.items() if count > 1)
+    if repeated_sources:
+        return _result(comparison_key, "UNRESOLVED", items, values, tol,
+                       "multiple_observations_per_source_need_policy",
+                       "Multiple observations exist for source type(s): "
+                       + ", ".join(repeated_sources)
+                       + ". Row matching or aggregation policy is required.")
 
     amounts = [v.value for v in values]
     if max(amounts) - min(amounts) <= tol:
