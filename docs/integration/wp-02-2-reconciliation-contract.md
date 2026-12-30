@@ -1,6 +1,6 @@
 # WP-02.2 — Evidence Reconciliation Contract
 
-**Status:** contract proposal; no runtime implementation  
+**Status:** implemented on `feature/wp-02-2-reconciliation-contract`; pending merge review  
 **Target branch:** `feature/wp-02-2-reconciliation-contract`  
 **Baseline:** `main` after WP-02.1  
 **Scope:** define how independently sourced observations are compared. This contract does not change tax calculations, decide legal source authority, or promote a source value into validated tax evidence.
@@ -130,6 +130,14 @@ Before integration with parsers or tax execution, the reconciliation module must
 8. Source observations remain unchanged after reconciliation.
 9. Input ordering does not change deterministic result identity.
 10. A mismatch never causes automatic source selection or tax-evidence mutation.
+
+## 10.1 Implemented guardrails
+
+The initial runtime implementation supports exactly one observation per required source type. If a required source type has multiple observations, the result is `UNRESOLVED` with reason code `multiple_observations_per_source_need_policy`. No row aggregation or row-to-row matching is inferred.
+
+Observations from source types not listed in `required_source_types` return `UNRESOLVED` with reason code `unexpected_source_type`.
+
+These restrictions are deliberate until explicit row-matching and aggregation policies are designed and tested.
 
 ## 11. Out of scope
 
