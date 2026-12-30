@@ -1,0 +1,129 @@
+"""Append-only, deterministic source observations for Jarviz evidence.
+
+This module records extracted observations without deciding whether they are
+legally correct or reconciled. Values are stored as canonical JSON so callers
+cannot mutate the ledger through nested dict/list references.
+"""
+from dataclasses import dataclass
+import hashlib
+import json
+from typing import Any, Iterable, Optional
+
+
+def _canonical_json(value: Any) -> str:
+    try:
+        return json.dumps(
+            value, sort_keys=True, separators=(",", ":"),
+            ensure_ascii=False, allow_nan=False,
+        )
+    except (TypeError, ValueError) as exc:
+        raise ValueError("observation value must be finite JSON data") from exc
+
+
+@dataclass(frozen=True)
+class EvidenceObservation:
+    """One source-backed extracted value; not a validated tax conclusion."""
+
+    observation_id: str
+    source_document_id: str
+    source_type: str
+    field_path: str
+    value_json: str
+    extraction_method: str
+    confidence: Optional[float] = None
+    locator: Optional[str] = None
+
+    @property
+    def value(self) -> Any:
+        """Return a fresh decoded value, preventing mutation of stored state."""
+        return json.loads(self.value_json)
+
+    @classmethod
+    def create(
+        cls,
+        *,
+        source_document_id: str,
+        source_type: str,
+        field_path: str,
+        value: Any,
+        extraction_method: str,
+        confidence: Optional[float] = None,
+        locator: Optional[str] = None,
+    ) -> "EvidenceObservation":
+        for name, item in (
+            ("source_document_id", source_document_id),
+            ("source_type", source_type),
+            ("field_path", field_path),
+            ("extraction_method", extraction_method),
+        ):
+            if not isinstance(item, str) or not item.strip():
+                raise ValueError(f"{name} must be a non-empty string")
+        if confidence is not None:
+            if isinstance(confidence, bool) or not isinstance(confidence, (int, float)):
+                raise ValueError("confidence must be a number between 0 and 1")
+            if not 0 <= confidence <= 1:
+                raise ValueError("confidence must be a number between 0 and 1")
+        if locator is not None and not isinstance(locator, str):
+            raise ValueError("locator must be a string or None")
+
+        value_json = _canonical_json(value)
+        identity = _canonical_json({
+            "source_document_id": source_document_id,
+            "source_type": source_type,
+            "field_path": field_path,
+            "value": json.loads(value_json),
+            "extraction_method": extraction_method,
+            "confidence": confidence,
+            "locator": locator,
+        })
+        observation_id = "EVO-" + hashlib.sha256(identity.encode("utf-8")).hexdigest()[:24]
+        return cls(
+            observation_id=observation_id,
+            source_document_id=source_document_id,
+            source_type=source_type,
+            field_path=field_path,
+            value_json=value_json,
+            extraction_method=extraction_method,
+            confidence=confidence,
+            locator=locator,
+        )
+
+
+class EvidenceLedger:
+    """Append-only in-memory ledger with deterministic duplicate protection."""
+
+    def __init__(self, observations: Iterable[EvidenceObservation] = ()):
+        self._observations = []
+        self._ids = set()
+        for observation in observations:
+            self.append(observation)
+
+    def append(self, observation: EvidenceObservation) -> None:
+        if not isinstance(observation, EvidenceObservation):
+            raise TypeError("ledger accepts EvidenceObservation instances only")
+        if observation.observation_id in self._ids:
+            raise ValueError(f"duplicate observation: {observation.observation_id}")
+        self._observations.append(observation)
+        self._ids.add(observation.observation_id)
+
+    @property
+    def observations(self) -> tuple:
+        return tuple(self._observations)
+
+    def for_field(self, field_path: str) -> tuple:
+        return tuple(o for o in self._observations if o.field_path == field_path)
+
+    def to_records(self) -> list:
+        return [
+            {
+                "observation_id": o.observation_id,
+                "source_document_id": o.source_document_id,
+                "source_type": o.source_type,
+                "field_path": o.field_path,
+                "value": o.value,
+                "extraction_method": o.extraction_method,
+                "confidence": o.confidence,
+                "locator": o.locator,
+            }
+            for o in self._observations
+        ]
