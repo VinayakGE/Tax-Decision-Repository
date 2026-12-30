@@ -6,6 +6,8 @@ from pathlib import Path
 
 import pytest
 
+from bin.run_real_cases import _run_engine
+
 from engine.validation import (
     EvidenceValidationError,
     assert_valid_evidence,
@@ -126,3 +128,20 @@ def test_assert_valid_evidence_raises_structured_error():
     with pytest.raises(EvidenceValidationError) as exc:
         assert_valid_evidence(evidence)
     assert exc.value.issues[0].code == "unknown_field"
+
+
+
+def test_real_case_runner_rejects_invalid_evidence_at_same_boundary():
+    case = json.loads((ROOT / "cases/real/RC-0001.json").read_text(encoding="utf-8"))
+    case["evidence"]["unexpected_runner_field"] = "must be rejected"
+    snapshot, error = _run_engine(case)
+    assert snapshot == {}
+    assert error is not None
+    assert "unexpected_runner_field" in error
+
+
+def test_real_case_runner_accepts_valid_rc0001():
+    case = json.loads((ROOT / "cases/real/RC-0001.json").read_text(encoding="utf-8"))
+    snapshot, error = _run_engine(case)
+    assert error is None
+    assert snapshot
