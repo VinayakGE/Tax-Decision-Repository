@@ -7,6 +7,7 @@ from engine.executor import BLOCKED, COMPLETED, FAILED, NOT_APPLICABLE, execute
 from engine.rules.income_adjustment import r0031_hra_candidate_2
 from engine.rules.wave3a import r0015_taxable_income_assembly, r0022_interest_234abc, r0023_refund_vs_demand
 from engine.specs import ALL_SPECS
+from engine.scheduler import RuleSpec
 
 
 def test_r0015_integrity_block_is_not_runtime_failure():
