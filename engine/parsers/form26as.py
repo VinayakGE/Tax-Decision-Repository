@@ -59,6 +59,7 @@ class Form26ASParser(BaseParser):
                 rows = []
 
         observations = []
+        missing_fields = []
         seen_row_ids = set()
         for index, row in enumerate(rows):
             if not isinstance(row, dict):
@@ -82,6 +83,9 @@ class Form26ASParser(BaseParser):
 
             for field_name in _ROW_FIELDS:
                 if field_name not in row:
+                    missing_fields.append(
+                        f"part_i.rows[{row_id}].{field_name}"
+                    )
                     continue
                 value = row[field_name]
                 # Preserve source value exactly; decimal amounts should arrive as strings.
@@ -134,7 +138,7 @@ class Form26ASParser(BaseParser):
             source_file="<form26as_json>",
             extraction_method="direct_json",
             fields_extracted=fields_extracted,
-            fields_missing=[],
+            fields_missing=missing_fields,
             field_confidence={name: 1.0 for name in fields_extracted},
             warnings=warnings,
         )

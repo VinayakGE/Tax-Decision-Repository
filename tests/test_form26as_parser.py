@@ -120,3 +120,24 @@ def test_unknown_fields_are_reported_not_silently_ignored():
     result = Form26ASParser().parse(data)
     assert any("unrecognized fields" in warning and "unmapped_field" in warning
                for warning in result.trace.warnings)
+
+
+def test_missing_fields_are_recorded_in_parse_trace():
+    data = load_fixture()
+    data["part_i"]["rows"][0].pop("tax_deducted")
+
+    result = Form26ASParser().parse(data)
+
+    assert "part_i.rows[R001].tax_deducted" in result.trace.fields_missing
+
+
+def test_multiple_missing_fields_are_recorded_without_warnings():
+    data = load_fixture()
+    data["part_i"]["rows"][0].pop("tax_deducted")
+    data["part_i"]["rows"][1].pop("remarks_code")
+
+    result = Form26ASParser().parse(data)
+
+    assert "part_i.rows[R001].tax_deducted" in result.trace.fields_missing
+    assert "part_i.rows[R002].remarks_code" in result.trace.fields_missing
+    assert result.trace.warnings == []
