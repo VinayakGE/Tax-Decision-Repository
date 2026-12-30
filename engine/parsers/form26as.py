@@ -43,6 +43,10 @@ class Form26ASParser(BaseParser):
             data = {}
             warnings.append(f"Form26ASParser: unexpected input type {type(document)}")
 
+        if not isinstance(data, dict):
+            warnings.append("Form 26AS JSON root must be an object; no observations emitted")
+            data = {}
+
         document_id = data.get("source_document_id")
         if not isinstance(document_id, str) or not document_id.strip():
             warnings.append("Missing or invalid source_document_id; no observations emitted")
@@ -74,22 +78,24 @@ class Form26ASParser(BaseParser):
                 value = row[field_name]
                 # Preserve source value exactly; decimal amounts should arrive as strings.
                 if field_name in {"amount_paid_credited", "tax_deducted", "tds_deposited"}:
-                    if isinstance(value, bool) or not isinstance(value, (str, int, float)):
+                    if isinstance(value, bool) or not isinstance(value, (str, int)):
                         warnings.append(f"Part I row {row_id}: invalid {field_name}; field skipped")
                         continue
-                    if isinstance(value, float):
-                        warnings.append(
-                            f"Part I row {row_id}: {field_name} supplied as float; "
-                            "binary precision may already be lost"
-                        )
-                observations.append(EvidenceObservation.create(
-                    source_document_id=document_id,
-                    source_type=self.source_type,
-                    field_path=f"part_i.rows[{row_id}].{field_name}",
-                    value=value,
-                    extraction_method="direct_json",
-                    locator=f"Part I row {row_id}",
-                ))
+                try:
+                    observation = EvidenceObservation.create(
+                        source_document_id=document_id,
+                        source_type=self.source_type,
+                        field_path=f"part_i.rows[{row_id}].{field_name}",
+                        value=value,
+                        extraction_method="direct_json",
+                        locator=f"Part I row {row_id}",
+                    )
+                except (TypeError, ValueError) as exc:
+                    warnings.append(
+                        f"Part I row {row_id}: invalid {field_name}; field skipped ({exc})"
+                    )
+                    continue
+                observations.append(observation)
 
         evidence = {
             "source_document_id": document_id if isinstance(document_id, str) else None,
