@@ -16,9 +16,12 @@ def execute(specs: List[RuleSpec], initial_evidence: dict) -> EvidenceContext:
     """
     Execute rules in dependency order and enforce each RuleSpec contract.
 
-    A rule is BLOCKED when any declared input is absent. A rule is FAILED
-    when it raises or returns without producing every declared output.
-    Dependent rules are consequently blocked by the missing output.
+    Missing mandatory inputs block a rule before invocation. A rule may declare
+    optional inputs when its implementation has a safe, documented default.
+    Rules may explicitly report BLOCKED or NOT_APPLICABLE after invocation.
+    Otherwise every declared output must exist; exceptions and missing outputs
+    are failures. A blocked producer naturally blocks dependants whose inputs
+    were not produced.
     """
     ctx = EvidenceContext(initial_evidence)
     waves = build_schedule(specs)
