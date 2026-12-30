@@ -11,7 +11,17 @@ class EvidenceContext:
         self._input_reads = []
 
     def has(self, key: str) -> bool:
-        return key in self._data
+        present = key in self._data
+        if self._active_capture_rule is not None:
+            self._input_reads.append({
+                "rule_id": self._active_capture_rule,
+                "context_key": key,
+                "access_method": "has",
+                "present": present,
+                "fingerprint": None,
+                "fingerprint_status": "presence_only",
+            })
+        return present
 
     def has_all(self, keys) -> bool:
         return all(self.has(k) for k in keys)
@@ -32,6 +42,7 @@ class EvidenceContext:
             self._input_reads.append({
                 "rule_id": self._active_capture_rule,
                 "context_key": key,
+                "access_method": "get",
                 "present": present,
                 "fingerprint": fingerprint,
                 "fingerprint_status": fingerprint_status,
@@ -85,3 +96,4 @@ class EvidenceContext:
             }
             for rule_id, record in self._rule_statuses.items()
         }
+}
