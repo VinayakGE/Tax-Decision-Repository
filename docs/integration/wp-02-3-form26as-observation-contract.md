@@ -1,6 +1,6 @@
 # WP-02.3 — Form 26AS Observation Contract
 
-**Status:** contract draft for review  
+**Status:** implementation contract; parser implementation remains isolated and pending review  
 **Branch:** `feature/wp-02-3-form26as-observation-contract`  
 **Baseline:** `main` after WP-02.2  
 **Scope:** define a loss-aware normalized representation for Part I Form 26AS TDS rows before parser implementation. No tax computation or source precedence.
@@ -66,7 +66,7 @@ The parser should emit one `EvidenceObservation` per populated source field per 
 - extraction method identifying structured JSON mapping (not OCR confidence);
 - the raw source value, not a normalized or netted value.
 
-The row identifier must be stable within the document. Prefer a source row ID; otherwise use a deterministic source locator. Do not use the amount alone as identity.
+The current parser requires a non-empty, unique `row_id` for each Part I row. Rows without a stable `row_id`, and repeated `row_id` values, are skipped with explicit trace warnings; they are not emitted as observations. A source row number or page/table locator fallback is not implemented yet. Do not use the amount alone as identity.
 
 A typed row model may be introduced as an intermediate representation, but it must not replace the immutable observations or obscure raw values.
 
@@ -108,7 +108,7 @@ No PAN, real name, real TAN, real deductor identity, real transaction date, or c
 
 Before connecting this parser to the pipeline, tests must establish:
 
-1. Every input row is preserved exactly once and in source order.
+1. Every valid row with a unique non-empty `row_id` is represented in source order; invalid rows are explicitly warned and skipped under the current implementation.
 2. Negative values remain negative.
 3. Remarks G and booking status are retained without collapsing the row.
 4. Equal amounts with distinct row IDs remain distinct observations.
@@ -119,7 +119,7 @@ Before connecting this parser to the pipeline, tests must establish:
 9. The parser never labels AIS data as Form 26AS.
 10. Parser output does not mutate source input.
 11. No aggregate or net amount is silently produced.
-12. Invalid/malformed rows produce explicit trace warnings or a validation failure; they are not silently discarded.
+12. Invalid/malformed rows produce explicit trace warnings or a validation failure; they are not silently discarded. A warning-and-skip outcome is not equivalent to complete source-row preservation.
 
 ## 10. Non-goals
 
@@ -134,9 +134,9 @@ Before connecting this parser to the pipeline, tests must establish:
 
 ## 11. Implementation sequence
 
-1. Review and approve this contract.
+1. Review the contract and its explicit invalid-row behaviour.
 2. Add synthetic fixture and typed input validation.
-3. Implement a pure Form 26AS structured-data parser that emits source-preserving observations.
+3. Implement a pure Form 26AS structured-data parser that emits observations for valid, uniquely identified rows.
 4. Add deterministic and adversarial tests.
 5. Run the full test suite in Codespaces.
-6. Review the diff and fixture for privacy and semantic loss before opening a merge-ready PR.
+6. Review the diff and fixture for privacy and semantic loss before opening a draft PR.
