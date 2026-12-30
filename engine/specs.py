@@ -127,12 +127,14 @@ WAVE3A_SPECS = [
         requires=["total_tax_new_regime", "return_filed_date"],
         produces=["total_interest", "interest_234A", "interest_234B", "interest_234C"],
         fn=r0022_interest_234abc,
+        optional_requires=["return_filed_date"],
     ),
     RuleSpec(
         rule_id="R-0023",
         requires=["total_tax_new_regime", "total_interest", "tds_credits_from_26AS"],
         produces=["outcome", "refund_amount", "demand_amount"],
         fn=r0023_refund_vs_demand,
+        optional_requires=["tds_credits_from_26AS"],
     ),
 ]
 
